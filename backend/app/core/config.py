@@ -39,14 +39,10 @@ class Settings(BaseSettings):
     app_supabase_url: str = ""            # https://<ref>.supabase.co
     app_supabase_anon_key: str = ""       # publishable/anon key (used only for the HS256 fallback)
 
-    # ── Fast tier (default) — Haiku everywhere ──────────────────────────────
+    # ── Haiku everywhere (2026-12-14: the Pro/Sonnet tier was removed) ─────
     model_orchestration: str = "claude-haiku-4-5-20251001"
     model_agents: str = "claude-haiku-4-5-20251001"
     model_fast: str = "claude-haiku-4-5-20251001"
-
-    # ── Pro tier — Sonnet for deeper persona curation + smarter posts ───────
-    model_pro_orchestration: str = "claude-sonnet-4-6"
-    model_pro_agents: str = "claude-sonnet-4-6"
 
     # ── AI Agent Pulse monitoring — direct-to-Supabase usage logging (no n8n) ──
     # All three must be set to enable logging; otherwise it's a silent no-op.
@@ -107,14 +103,14 @@ class Settings(BaseSettings):
     # an env override is how Opus reached production. The session's tier still has the last word
     # on every call (tracked_messages_create).
     def agent_model(self, mode: str) -> str:
-        from app.core.model_policy import TIER_MODEL
-        return TIER_MODEL["pro" if mode == "pro" else "fast"]
+        from app.core.model_policy import HAIKU
+        return HAIKU
 
     def orchestration_model(self, mode: str) -> str:
         return self.agent_model(mode)
 
     def sim_concurrency(self, mode: str) -> int:
-        return self.sim_concurrency_pro if mode == "pro" else self.sim_concurrency_fast
+        return self.sim_concurrency_fast   # every call is Haiku now, whatever the mode
 
 
 @lru_cache

@@ -107,7 +107,7 @@ export default function SimBenchPanel() {
   const [busy, setBusy] = useState<string | null>(null);
   const [cases, setCases] = useState(100);
   const [twins, setTwins] = useState(60);
-  const [mode, setMode] = useState<"fast" | "pro">("fast");
+  const mode = "fast" as const;   // every call runs on Haiku (2026-12-14)
   const [bare, setBare] = useState(true);
   const [est, setEst] = useState<SimBenchEstimate | null>(null);
   const [openRun, setOpenRun] = useState<string | null>(null);
@@ -139,7 +139,7 @@ export default function SimBenchPanel() {
   async function start() {
     if (!est) return;
     const ok = window.confirm(
-      `Start SimBench on ${est.cases} cases?\n\n${est.groups} subgroup lineups of ${twins} twins on ${mode === "pro" ? "Sonnet" : "Haiku"}, ` +
+      `Start SimBench on ${est.cases} cases?\n\n${est.groups} subgroup lineups of ${twins} twins on Haiku, ` +
       `${est.twin_calls.toLocaleString()} twin answers${bare ? " plus the model alone on every case" : ""}.\n\nEstimated cost: ${fmtUsd(est.total_usd)}.`
     );
     if (!ok) return;
@@ -213,13 +213,6 @@ export default function SimBenchPanel() {
             <div>Twins per subgroup</div>
             <select value={twins} onChange={(e) => setTwins(Number(e.target.value))} className="bg-background border border-border/60 rounded px-2 py-1 text-xs text-foreground">
               {TWIN_CHOICES.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </label>
-          <label className="text-[11px] text-muted-foreground space-y-1">
-            <div>Model</div>
-            <select value={mode} onChange={(e) => setMode(e.target.value as "fast" | "pro")} className="bg-background border border-border/60 rounded px-2 py-1 text-xs text-foreground">
-              <option value="fast">Standard (Haiku)</option>
-              <option value="pro">Advanced (Sonnet)</option>
             </select>
           </label>
           <label className="text-[11px] text-muted-foreground flex items-center gap-1.5 pb-1">

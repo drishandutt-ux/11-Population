@@ -59,7 +59,7 @@ export default function ExperimentPanel({
   const [name, setName] = useState(initial?.name || "");
   const [question, setQuestion] = useState(initial?.probes?.[0]?.spec?.question || "");
   const [variants, setVariants] = useState<VariantDraft[]>([]);
-  const [mode, setMode] = useSessionTier(sessionId);   // the session's model tier (2026-10-23)
+  const [mode] = useSessionTier(sessionId);   // always "fast": every call runs on Haiku (2026-12-14)
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [estimate, setEstimate] = useState<ExperimentEstimate | null>(null);
   const [selected, setSelected] = useState<Experiment | null>(initial);
@@ -308,18 +308,6 @@ export default function ExperimentPanel({
         )}
 
         <WhoAnswers sessionId={sessionId} filters={filters} setFilters={setFilters} dynamicDials={dynamicDials} agentCount={agents.length} hint={false} />
-
-        <div>
-          <label className="text-xs text-muted-foreground block mb-1.5" title="The session's model tier: Fast = Haiku, Pro = Sonnet, for every call this session makes">Model · whole session</label>
-          <div className="flex gap-2">
-            {(["fast", "pro"] as SimMode[]).map((m) => (
-              <button key={m} onClick={() => setMode(m)}
-                className={`flex-1 text-xs py-1.5 rounded-lg border transition-colors ${mode === m ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"}`}>
-                {m === "fast" ? "Standard" : "Advanced"}
-              </button>
-            ))}
-          </div>
-        </div>
 
         {estimate && (
           <p className="text-[11px] text-muted-foreground">

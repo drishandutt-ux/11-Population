@@ -21,7 +21,7 @@ class CreateSessionRequest(BaseModel):
     query: str
     auto_research: bool = True                 # start web + Reddit research immediately
     research_sources: Optional[list[str]] = None   # default ["web", "reddit"]
-    #: Model tier (2026-10-23): "fast" = Haiku for every call this session makes, "pro" = Sonnet.
+    #: Ignored (2026-12-14): every session is "fast" and every call runs on Haiku.
     model_tier: str = "fast"
 
 
@@ -86,7 +86,7 @@ async def list_sessions(
         rows = (await db.execute(q)).scalars().all()
         return [
             {
-                "id": r.id, "title": r.title, "query": r.query, "status": r.status, "agent_count": r.agent_count, "model_tier": r.model_tier or "fast",
+                "id": r.id, "title": r.title, "query": r.query, "status": r.status, "agent_count": r.agent_count, "model_tier": "fast",
                 "created_at": r.created_at, "updated_at": r.updated_at, "deleted_at": r.deleted_at, "purge_at": purge_at(r.deleted_at),
             }
             for r in rows
@@ -103,7 +103,7 @@ async def list_sessions(
     owners = {str(p.id).replace("-", ""): p.email for p in (await db.execute(select(Profile))).scalars().all()}
     return [
         {
-            "id": r.id, "title": r.title, "query": r.query, "status": r.status, "agent_count": r.agent_count, "model_tier": r.model_tier or "fast",
+            "id": r.id, "title": r.title, "query": r.query, "status": r.status, "agent_count": r.agent_count, "model_tier": "fast",
             "created_at": r.created_at, "updated_at": r.updated_at,
             "owner_email": owners.get(str(r.user_id).replace("-", ""), None) if r.user_id else None,
             "is_mine": str(r.user_id).replace("-", "") == str(user.id).replace("-", "") if r.user_id else False,
@@ -115,24 +115,6 @@ async def list_sessions(
 @router.get("/{session_id}", response_model=SessionResponse)
 async def get_session(session_id: str, user: AuthUser = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     session = await get_owned_session(session_id, user, db)
-    return session
-
-
-class TierRequest(BaseModel):
-    model_tier: str
-
-
-@router.put("/{session_id}/tier", response_model=SessionResponse)
-async def set_tier(session_id: str, body: TierRequest, user: AuthUser = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    """Switch a session between Fast (Haiku everywhere) and Pro (Sonnet everywhere). Takes effect
-    on the next LLM call, including calls of a job already running."""
-    if body.model_tier not in model_policy.TIERS:
-        raise HTTPException(422, "model_tier must be 'fast' or 'pro'")
-    session = await get_owned_session(session_id, user, db)
-    session.model_tier = body.model_tier
-    await db.commit()
-    await db.refresh(session)
-    model_policy.remember(session.id, session.model_tier)
     return session
 
 

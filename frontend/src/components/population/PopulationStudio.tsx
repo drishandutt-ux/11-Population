@@ -38,7 +38,7 @@ export default function PopulationStudio({ sessionId: id, embedded = false, onVi
   const [looseLog, setLooseLog] = useState<PopulationLogEntry[]>([]);   // log lines that arrive before a build exists (standalone searches)
   const [constraints, setConstraints] = useState<PopulationConstraints>(DEFAULT_CONSTRAINTS);
   const [count, setCount] = useState(50);
-  const [mode, setMode] = useSessionTier(id);   // the session's model tier (2026-10-23)
+  const [mode] = useSessionTier(id);   // always "fast": every call runs on Haiku (2026-12-14)
   const [catalogue, setCatalogue] = useState<QuantSource[]>([]);
   const [selectedSources, setSelectedSources] = useState<string[]>([]);
   const [quantOnBuild, setQuantOnBuild] = useState(true);
@@ -440,7 +440,7 @@ export default function PopulationStudio({ sessionId: id, embedded = false, onVi
         <aside className="xl:min-h-0 flex flex-col border-t xl:border-t-0 xl:border-l hairline order-3">
           <div className="flex-1 min-h-0 xl:overflow-y-auto px-5 py-5">
             <ErrorBoundary label="The dials">
-              <DialsPanel constraints={constraints} onChange={setConstraints} count={count} onCount={setCount} mode={mode} onMode={setMode} disabled={active} />
+              <DialsPanel constraints={constraints} onChange={setConstraints} count={count} onCount={setCount} disabled={active} />
               {build?.plan?.voice && (
                 <p className="hint mt-3"><span className="text-foreground/80">Expert ↔ Reactive for this build: {build.plan.voice.value}/100</span>{build.plan.voice.auto ? " (chosen by the system)" : " (set by you)"} · voice only, not composition{build.plan.voice.reason ? ` — ${build.plan.voice.reason}` : ""}</p>
               )}
@@ -457,16 +457,15 @@ export default function PopulationStudio({ sessionId: id, embedded = false, onVi
             {build?.plan && !active && (
               <>
                 <button disabled={busy || regenerating.size > 0} onClick={approve} className="btn btn-primary w-full">
-                  {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {status === "complete" ? "Rebuild" : "Approve & build"} {keptCount} twins · {mode === "pro" ? "Advanced" : "Standard"}
+                  {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {status === "complete" ? "Rebuild" : "Approve & build"} {keptCount} twins
                 </button>
                 <button disabled={busy} onClick={replan} className="btn btn-sm btn-secondary w-full">
                   <RefreshCw className="w-3.5 h-3.5" /> Re-plan with these dials
                 </button>
                 <p className="text-[11px] text-muted-foreground/60 text-center">
-                  {mode === "pro" ? `A few minutes for ${keptCount} twins, and real model spend.` : `About ${keptCount <= 60 ? "a minute" : keptCount <= 150 ? "two to three minutes" : "several minutes"} for ${keptCount} twins.`} Nothing runs until you press it.
+                  {`About ${keptCount <= 60 ? "a minute" : keptCount <= 150 ? "two to three minutes" : "several minutes"} for ${keptCount} twins.`} Nothing runs until you press it.
                 </p>
                 {regenerating.size > 0 && <p className="text-[11px] text-muted-foreground/70 text-center">Waiting for {regenerating.size} replacement segment{regenerating.size === 1 ? "" : "s"}…</p>}
-                {mode === "pro" && keptCount > 150 && <p className="text-[11px] text-amber-300/90 text-center">Advanced writes {keptCount} personas on Sonnet — several minutes and real API spend.</p>}
               </>
             )}
             {(!build || (!active && status !== "clarifying")) && (

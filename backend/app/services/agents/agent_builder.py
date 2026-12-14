@@ -265,7 +265,7 @@ THE PERSON, AS THE ANALYST WROTE THEM:
 {_RULES}
 {dyn_mod.prompt_block(dynamic)}"""
     settings = get_settings()
-    out = await analyze(schema, _SYSTEM, user, session_id=session_id, label="agent_builder", model=settings.model_pro_orchestration, max_tokens=6000)
+    out = await analyze(schema, _SYSTEM, user, session_id=session_id, label="agent_builder", model=settings.model_orchestration, max_tokens=6000)
     dials = merge_fixed_dials(out.get("dials"), fixed)
     if dynamic:
         dials = with_dynamic(dials, {**dyn_mod.clean_values(out.get("dynamic"), dynamic), **fixed_dyn})

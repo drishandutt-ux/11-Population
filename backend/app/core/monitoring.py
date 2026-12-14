@@ -231,8 +231,8 @@ async def tracked_messages_create(client, *, session_id=None, label="", **create
     Returns the Anthropic response unchanged. The log is fired off the request path so it
     never adds latency, and a logging failure can never affect the LLM call's result.
 
-    The model is decided here, not by the caller (2026-10-23): the session's tier picks Haiku or
-    Sonnet for every call, and Opus is never sent (app/core/model_policy.py)."""
+    The model is decided here, not by the caller: every call is sent on Haiku (2026-12-14,
+    app/core/model_policy.py)."""
     from app.core import model_policy
     sid = session_id or current_session_id.get()
     create_kwargs["model"] = model_policy.enforce(create_kwargs.get("model"), await model_policy.session_tier(sid), label)

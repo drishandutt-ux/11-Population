@@ -71,7 +71,7 @@ export default function LabPanel({ sessionId, sessionQuery, agents, liveAnswers,
   const [initialExperiment, setInitialExperiment] = useState<Experiment | null>(null);
   const [experiments, setExperiments] = useState<Experiment[]>([]);
   const [values, setValues] = useState<Record<string, any>>({});
-  const [mode, setMode] = useSessionTier(sessionId);   // the session's model tier (2026-10-23)
+  const [mode] = useSessionTier(sessionId);   // always "fast": every call runs on Haiku (2026-12-14)
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [estimate, setEstimate] = useState<{ agent_count: number; estimated_cost_usd: number; model: string } | null>(null);
   const [probes, setProbes] = useState<Probe[]>([]);
@@ -399,21 +399,6 @@ export default function LabPanel({ sessionId, sessionQuery, agents, liveAnswers,
   const runControls = (
     <>
         <WhoAnswers sessionId={sessionId} filters={filters} setFilters={setFilters} dynamicDials={dynamicDials} agentCount={agents.length} />
-
-        <div>
-          <label className="text-xs text-muted-foreground block mb-1.5" title="The session's model tier: Fast = Haiku, Pro = Sonnet, for every call this session makes">Model · whole session</label>
-          <div className="flex gap-2">
-            {(["fast", "pro"] as SimMode[]).map((m) => (
-              <button
-                key={m}
-                onClick={() => setMode(m)}
-                className={`flex-1 text-xs py-1.5 rounded-lg border transition-colors ${mode === m ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"}`}
-              >
-                {m === "fast" ? "Standard" : "Advanced"}
-              </button>
-            ))}
-          </div>
-        </div>
 
         {estimate && (
           // The model comes from the backend's resolved config, not the tier label — and the

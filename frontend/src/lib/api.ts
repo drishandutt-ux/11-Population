@@ -92,9 +92,6 @@ export const api = {
       request("/sessions", { method: "POST", body: JSON.stringify({ title, query, ...(opts || {}) }) }),
     list: (scope: "mine" | "all" = "mine") => request<Session[]>(`/sessions${scope === "all" ? "?scope=all" : ""}`),
     get: (id: string) => request(`/sessions/${id}`),
-    /** Fast = Haiku for every call the session makes, Pro = Sonnet (2026-10-23). */
-    setTier: (id: string, model_tier: SimMode) =>
-      request<Session>(`/sessions/${id}/tier`, { method: "PUT", body: JSON.stringify({ model_tier }) }),
     /** What the session has spent so far, live (2026-11-13). */
     cost: (id: string) => request<SessionCost>(`/sessions/${id}/cost`, undefined, 15_000),
     /** Moves the session to the bin (Recently deleted): restorable for 30 days, then removed for good. */
@@ -532,7 +529,7 @@ export type Session = {
   query: string;
   status: string;
   agent_count: number;
-  /** Model tier (2026-10-23): "fast" = Haiku for every call, "pro" = Sonnet. Never Opus. */
+  /** Always "fast" (2026-12-14): every call runs on Haiku. */
   model_tier?: SimMode;
   created_at: string;
   updated_at: string;
@@ -1062,7 +1059,7 @@ export type OpinionsResponse = {
 export type SimMode = "fast" | "pro";
 
 export type SpawnOptions = {
-  mode?: SimMode;             // "fast" = pre-built bank (instant); "pro" = LLM-curated (Sonnet)
+  mode?: SimMode;             // always "fast" now (2026-12-14); every call runs on Haiku
   profile_query?: string;
   direct_pct?: number;
   indirect_pct?: number;

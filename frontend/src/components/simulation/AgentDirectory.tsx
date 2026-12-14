@@ -304,39 +304,6 @@ function AgentCard({ agent, animate = false, dynamicDials = [], onShowKnowledge 
 /** How much of an uploaded survey reaches the prompt. Matches SURVEY_CHAR_LIMIT in
  *  agent_factory.py — the file used to be cut to 12,000 here and then to 8,000 again on the
  *  server, silently, so a large survey lost rows twice with nothing said about it. */
-function ModeToggle({
-  mode, onChange, compact = false,
-}: { mode: SimMode; onChange: (m: SimMode) => void; compact?: boolean }) {
-  const opts: { key: SimMode; label: string; desc: string; icon: React.ReactNode }[] = [
-    { key: "fast", label: "Standard", desc: "Haiku for the whole session · instant spawn · quick posts", icon: <Rocket className="w-4 h-4" /> },
-    { key: "pro", label: "Advanced", desc: "Sonnet for the whole session · curated agents · smarter posts", icon: <Brain className="w-4 h-4" /> },
-  ];
-  return (
-    <div className={`grid grid-cols-2 ${compact ? "gap-1.5" : "gap-2"}`}>
-      {opts.map((o) => {
-        const active = mode === o.key;
-        return (
-          <button
-            key={o.key}
-            onClick={() => onChange(o.key)}
-            className={`text-left rounded-xl border transition-all ${compact ? "px-3 py-2" : "px-4 py-3"} ${
-              active
-                ? "border-primary/60 bg-primary/10 ring-1 ring-primary/30"
-                : "border-border/50 bg-muted/30 hover:border-border"
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span className={active ? "text-primary" : "text-muted-foreground"}>{o.icon}</span>
-              <span className={`font-semibold text-sm ${active ? "text-foreground" : "text-muted-foreground"}`}>{o.label}</span>
-            </div>
-            {!compact && <p className="text-[11px] text-muted-foreground/70 mt-1 leading-snug">{o.desc}</p>}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 // ── Main component ─────────────────────────────────────────────────────────────
 export default function AgentDirectory({
   agents,
@@ -359,7 +326,7 @@ export default function AgentDirectory({
 }: Props) {
   const router = useRouter();
   const [intensity, setIntensity] = useState(2);
-  const [mode, setMode] = useSessionTier(sessionId);   // the session's model tier (2026-10-23)
+  const [mode] = useSessionTier(sessionId);   // always "fast": every call runs on Haiku (2026-12-14)
   const [search, setSearch] = useState("");
   // The Population Studio is the Agents screen until a population exists; the roster can reopen it
   // to rebuild. It stays open through a build (agents streaming in must not flip the tab away
@@ -551,7 +518,7 @@ export default function AgentDirectory({
     <div className="h-full overflow-y-auto px-6 py-6">
       <div className="max-w-4xl mx-auto space-y-6">
 
-        {/* Simulation settings (mode + intensity) */}
+        {/* Simulation settings (intensity) */}
         {!isSimulating && !isComplete && (
           <div className="surface rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between">
@@ -560,13 +527,6 @@ export default function AgentDirectory({
                 {agents.length.toLocaleString()} agents · ≈ {estPosts.toLocaleString()} posts{estReactions > 0 ? ` + ${estReactions.toLocaleString()} reactions` : ""}
               </span>
             </div>
-            <ModeToggle mode={mode} onChange={setMode} compact />
-            {mode === "pro" && agents.length > 150 && (
-              <div className="flex items-start gap-2 text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
-                <span>Pro runs the debate on Sonnet — expect several minutes and significant API cost at {agents.length.toLocaleString()} agents.</span>
-              </div>
-            )}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">Activity intensity</span>

@@ -88,7 +88,7 @@ def test_calls_land_in_the_ledger_tagged_by_context_session():
             data = await admin_usage(days=0, admin=None, db=db)
             row = next(s for s in data["sessions"] if s["session_id"] == sid_ctx)
             assert row["calls"] == 2 and row["web_search_requests"] == 2
-            assert {m["model"] for m in row["models"]} == {"claude-haiku-4-5-20251001", "claude-sonnet-4-6"}
+            assert {m["model"] for m in row["models"]} == {"claude-haiku-4-5-20251001"}   # every call runs on Haiku (2026-12-14)
             assert row["title"] == "Deleted session"
             detail = await admin_usage_session(sid_ctx, days=0, admin=None, db=db)
             assert {e["label"] for e in detail["executions"]} == {"post", "report"}

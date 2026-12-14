@@ -33,8 +33,8 @@ class AnalysisSession(Base):
     # The bin (2026-10-22): deleting a session only stamps this. It is hidden everywhere, can be
     # restored for TRASH_DAYS, and is then removed for good by the daily purge (app/core/trash.py).
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True, default=None, index=True)
-    # Model tier (2026-10-23): "fast" = Haiku for every LLM call made for this session, "pro" = Sonnet.
-    # Chosen on the main page and enforced for every call in app/core/model_policy.py; Opus is never used.
+    # Model tier: always "fast" since 2026-12-14 — every LLM call runs on Haiku (app/core/model_policy.py).
+    # Old rows may still say "pro"; it changes nothing.
     model_tier: Mapped[str] = mapped_column(String(8), default="fast", server_default="fast")
     # What the session is for (2026-10-27): "session" = a person's own work; "benchmark" = a subgroup
     # lineup a public-benchmark run built (services/kits/simbench.py). Benchmark sessions stay out of

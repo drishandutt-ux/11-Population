@@ -15,18 +15,14 @@ import { ArrowRight, ArrowUpRight, FileText, Link2, Loader2, LogOut, Paperclip, 
 import SharedList from "@/components/sharing/SharedList";
 import ShareDialog from "@/components/sharing/ShareDialog";
 import RecentlyDeleted from "@/components/sessions/RecentlyDeleted";
-import { TierSwitch, TierBadge } from "@/components/sessions/TierSwitch";
 
 type Props = {
   userEmail?: string | null;
   onSignOut?: () => void;
   onSwitchToPro: () => void;
-  /** Model tier for new questions (2026-10-23): Fast = Haiku everywhere, Pro = Sonnet. */
-  tier: SimMode;
-  onTier: (t: SimMode) => void;
 };
 
-export default function LiteHome({ userEmail, onSignOut, onSwitchToPro, tier, onTier }: Props) {
+export default function LiteHome({ userEmail, onSignOut, onSwitchToPro }: Props) {
   useLiteRoot();
   const router = useRouter();
   const [question, setQuestion] = useState("");
@@ -71,7 +67,7 @@ export default function LiteHome({ userEmail, onSignOut, onSwitchToPro, tier, on
     setError(null);
     setCreating("Starting…");
     try {
-      const s = (await api.sessions.create((title || autoTitle(question)).trim(), question.trim(), { auto_research: research, model_tier: tier })) as Session;
+      const s = (await api.sessions.create((title || autoTitle(question)).trim(), question.trim(), { auto_research: research })) as Session;
       for (let i = 0; i < items.length; i++) {
         setCreating(`Adding ${i + 1} of ${items.length}…`);
         try { await ingestDropped(s.id, items[i]); } catch (err) { console.error("ingest failed", err); }
@@ -115,7 +111,6 @@ export default function LiteHome({ userEmail, onSignOut, onSwitchToPro, tier, on
         <span className="text-[14px] font-semibold tracking-tight">11 Minds Population</span>
         <span className="text-[12px] text-muted-foreground hidden sm:inline">Simple view</span>
         <div className="ml-auto flex items-center gap-2">
-          <TierSwitch tier={tier} onChange={onTier} />
           <ModeSwitch mode="simple" onPro={onSwitchToPro} />
           {userEmail && (
             <>
@@ -249,7 +244,6 @@ export default function LiteHome({ userEmail, onSignOut, onSwitchToPro, tier, on
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 min-w-0">
                             <p className="text-[14.5px] font-medium text-foreground truncate">{s.title}</p>
-                            <TierBadge session={s} onChanged={(n) => setSessions((prev) => prev.map((x) => (x.id === n.id ? { ...x, model_tier: n.model_tier } : x)))} />
                           </div>
                           <p className="text-[13px] text-muted-foreground truncate mt-0.5">{s.query}</p>
                         </div>

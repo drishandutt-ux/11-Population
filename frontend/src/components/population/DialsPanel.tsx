@@ -17,8 +17,6 @@ interface Props {
   onChange: (c: PopulationConstraints) => void;
   count: number;
   onCount: (n: number) => void;
-  mode: SimMode;
-  onMode: (m: SimMode) => void;
   disabled?: boolean;
 }
 
@@ -62,7 +60,7 @@ function Select({ value, onChange, options, disabled }: { value: string; onChang
   );
 }
 
-export default function DialsPanel({ constraints, onChange, count, onCount, mode, onMode, disabled }: Props) {
+export default function DialsPanel({ constraints, onChange, count, onCount, disabled }: Props) {
   const c = constraints;
   const st = c.stance ?? DEFAULT_CONSTRAINTS.stance!;
   const demo = c.demographics ?? DEFAULT_CONSTRAINTS.demographics!;
@@ -79,7 +77,7 @@ export default function DialsPanel({ constraints, onChange, count, onCount, mode
 
   return (
     <div className="space-y-6">
-      {/* Size + model */}
+      {/* Size */}
       <Section title="Population">
         <div className="flex items-end justify-between gap-3">
           <div>
@@ -93,16 +91,6 @@ export default function DialsPanel({ constraints, onChange, count, onCount, mode
           </div>
         </div>
         <Range min={5} max={500} step={5} value={Math.min(count, 500)} onChange={onCount} disabled={disabled} />
-        <Seg<SimMode>
-          value={mode}
-          onChange={onMode}
-          disabled={disabled}
-          options={[
-            { value: "fast", label: "Standard", title: "Standard: Haiku for every part of this session — about a minute for 50 twins" },
-            { value: "pro", label: "Advanced", title: "Advanced: Sonnet for every part of this session — a few minutes, and costlier" },
-          ]}
-        />
-        <p className="hint -mt-1">{mode === "pro" ? "Advanced: Sonnet for every part of this session — a few minutes for 50 twins, and costlier." : "Standard: Haiku for every part of this session — about a minute for 50 twins."} Switching changes the whole session.</p>
       </Section>
 
       <Divider />

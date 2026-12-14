@@ -1,18 +1,12 @@
-"""Which Claude model a call may use (2026-10-23).
+"""Which Claude model a call may use.
 
-Each session carries a model tier, chosen on the main page:
+2026-12-14: EVERY LLM call runs on Haiku. The per-session Standard/Advanced (Haiku/Sonnet) tier
+was removed: `enforce()` returns Haiku whatever model, tier, mode or label a caller passes, and
+`tracked_messages_create` plus the two synchronous Vision paths go through it. Sessions still
+carry `model_tier`; new ones are always "fast" and an old "pro" row changes nothing.
 
-  fast → Haiku for EVERY LLM call made for that session
-  pro  → Sonnet for every call
-
-Callers across the codebase still name a model (and many pass a per-button "pro"); none of that
-decides anything any more. `tracked_messages_create` and the two synchronous Vision paths pass
-the requested model through `enforce()`, which swaps it for the session's tier model. A call
-with no session (shared kits, playbooks, admin tools) keeps its requested model, clamped:
-
-Opus (and any model above Sonnet) is never allowed — not by a caller, not by an env override.
-The tier models are fixed here rather than read from MODEL_* env vars, because an env override
-is exactly how Opus reached production.
+The model is fixed here rather than read from MODEL_* env vars, because an env override is
+exactly how Opus reached production (2026-10-23).
 """
 from __future__ import annotations
 
@@ -21,10 +15,9 @@ import time
 from typing import Optional
 
 HAIKU = "claude-haiku-4-5-20251001"
-SONNET = "claude-sonnet-4-6"
 
-TIERS = ("fast", "pro")
-TIER_MODEL = {"fast": HAIKU, "pro": SONNET}
+TIERS = ("fast",)
+TIER_MODEL = {"fast": HAIKU, "pro": HAIKU}   # "pro" kept only so old callers resolve; it is Haiku too
 
 _FORBIDDEN = ("opus", "fable", "mythos")
 _TTL = 30.0
@@ -33,15 +26,12 @@ _inflight: dict[tuple[int, str], "asyncio.Future"] = {}   # keyed by (event loop
 
 
 def normalise(tier: Optional[str]) -> str:
-    return tier if tier in TIERS else "fast"
+    return "fast"
 
 
 def clamp(model: Optional[str]) -> str:
-    """No session tier to apply: keep Haiku or Sonnet, anything else becomes Sonnet."""
-    m = (model or "").lower()
-    if not m or any(f in m for f in _FORBIDDEN) or not ("haiku" in m or "sonnet" in m):
-        return SONNET
-    return model
+    """Every call is Haiku (2026-12-14), whatever was asked for."""
+    return HAIKU
 
 
 #: Mechanical work — runs on Haiku even in a Pro (Advanced) session, because the larger model
@@ -79,9 +69,8 @@ def _base_label(label: Optional[str]) -> str:
 
 
 def enforce(model: Optional[str], tier: Optional[str], label: Optional[str] = None) -> str:
-    if _base_label(label) in ALWAYS_HAIKU:
-        return HAIKU
-    return TIER_MODEL[tier] if tier in TIERS else clamp(model)
+    """Haiku, always (2026-12-14). The arguments are kept so the call sites need not change."""
+    return HAIKU
 
 
 def remember(session_id: str, tier: str) -> None:
